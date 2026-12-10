@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WeaponDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weapon_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sword"
+effect = &"cut"
+effect_duration = 3.0
+attack_damage = 40.0
+heavy_damage = 70.0
+special_damage = 220.0
+range = 2.0
+combos = {&"quick_chain": [&"attack", &"attack", &"attack", &"attack"], &"launcher": [&"attack", &"attack", &"heavy"], &"air_chase": [&"attack", &"attack"], &"dash_strike": [&"fwd", &"fwd", &"heavy"]}

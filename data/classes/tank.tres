@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ClassDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/class_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tank"
+max_health = 1400.0
+move_speed = 3.5
+damage_mult = 1.0
+ability = &"strong_block"

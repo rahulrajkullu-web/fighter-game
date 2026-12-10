@@ -22,7 +22,7 @@ jobs:
       - name: Import project
         run: godot --headless --import || true
       - name: Run unit tests
-        run: godot --headless -s addons/gut/gut_cmdln.gd -gconfig=.gutconfig.json
+        run: sh run_tests.sh
       - name: Export Android debug APK
         env:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /root/debug.keystore

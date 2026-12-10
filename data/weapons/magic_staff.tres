@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WeaponDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weapon_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"magic_staff"
+effect = &"burn"
+effect_duration = 3.0
+attack_damage = 35.0
+heavy_damage = 100.0
+special_damage = 280.0
+range = 12.0
+combos = {&"fire_chain": [&"attack", &"attack", &"attack"], &"fire_wall": [&"back", &"heavy"], &"blink_blast": [&"dodge", &"attack"], &"meteor": [&"attack", &"attack", &"heavy_hold"]}
