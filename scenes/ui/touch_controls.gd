@@ -14,7 +14,8 @@ var _stick_touch := -1
 var _stick_center := Vector2.ZERO
 var _stick_vec := Vector2.ZERO
 var _flicked_x := 0
-var _heavy_down_at := -1.0
+var _buttons: Dictionary = {}    # input -> Button (visual only)
+var _heavy_down: Dictionary = {} # touch index -> press time
 var _knob: Panel
 var _base: Panel
 var _bars: Dictionary = {}
@@ -76,17 +77,21 @@ func _build_buttons(root: Control) -> void:
 		b.offset_top = d[2].y
 		b.offset_right = d[2].x + 140
 		b.offset_bottom = d[2].y + 120
-		var input: StringName = d[1]
-		if input == &"heavy":
-			b.button_down.connect(func(): _heavy_down_at = Time.get_ticks_msec() / 1000.0)
-			b.button_up.connect(_on_heavy_up)
-		else:
-			b.button_down.connect(func(): input_pressed.emit(input))
+		# Touches are read in _input so every finger works (multi-touch);
+		# the Button is only the visual.
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.focus_mode = Control.FOCUS_NONE
+		_buttons[d[1]] = b
 		root.add_child(b)
 
-func _on_heavy_up() -> void:
-	var held := Time.get_ticks_msec() / 1000.0 - _heavy_down_at
-	input_pressed.emit(&"heavy_hold" if held >= HOLD_TIME else &"heavy")
+func button_for(input: StringName) -> Button:
+	return _buttons.get(input)
+
+func _button_at(pos: Vector2) -> StringName:
+	for input in _buttons:
+		if _buttons[input].get_global_rect().has_point(pos):
+			return input
+	return &""
 
 func _build_bars(root: Control) -> void:
 	var y := 16.0
@@ -123,10 +128,21 @@ func show_team(prefix: String, team: Team) -> void:
 		bar.value = pair[1].value
 
 ## facing_x: +1 if the opponent is to the right, -1 if left.
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	var half := get_viewport().get_visible_rect().size.x / 2.0
 	if event is InputEventScreenTouch:
-		if event.pressed and event.position.x < half and _stick_touch == -1:
+		var now := Time.get_ticks_msec() / 1000.0
+		if not event.pressed and _heavy_down.has(event.index):
+			var held: float = now - _heavy_down[event.index]
+			_heavy_down.erase(event.index)
+			input_pressed.emit(&"heavy_hold" if held >= HOLD_TIME else &"heavy")
+			return
+		var hit := _button_at(event.position) if event.pressed else &""
+		if hit == &"heavy":
+			_heavy_down[event.index] = now
+		elif hit != &"":
+			input_pressed.emit(hit)
+		elif event.pressed and event.position.x < half and _stick_touch == -1:
 			_stick_touch = event.index
 			_stick_center = event.position
 			_base.position = _stick_center - _base.size / 2
